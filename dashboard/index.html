@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SunSync Solar Tracker V2 | Dashboard</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"/>
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <span>SunSync V2</span>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="#" class="nav-item" data-page="control">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6M12 17v6M4.22 4.22l4.24 4.24M15.54 15.54l4.24 4.24M1 12h6M17 12h6M4.22 19.78l4.24-4.24M15.54 8.46l4.24-4.24"/>
+                </svg>
+                Control
+            </a>
+            <a href="#" class="nav-item" data-page="analytics">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 20V10M12 20V4M6 20v-6"/>
+                </svg>
+                Analytics
+            </a>
+            <a href="#" class="nav-item" data-page="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+                Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="connection-status" id="connection-status">
+                <span class="status-dot"></span>
+                <span>Simulation Mode</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 id="page-title">Dashboard</h1>
+                <span class="header-time" id="current-time">--:--</span>
+            </div>
+            <div class="header-right">
+                <div class="weather-widget" id="weather-widget">
+                    <span class="weather-temp">25°C</span>
+                    <span class="weather-desc">Clear</span>
+                </div>
+                <button class="btn-icon" id="btn-refresh" title="Refresh">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Page -->
+        <div class="page active" id="page-dashboard">
+            <!-- Status Cards -->
+            <div class="stats-grid">
+                <div class="stat-card power">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-power">0.0</span>
+                        <span class="stat-unit">W</span>
+                        <span class="stat-label">Power Output</span>
+                    </div>
+                </div>
+
+                <div class="stat-card voltage">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v20M2 12h20"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-voltage">0.0</span>
+                        <span class="stat-unit">V</span>
+                        <span class="stat-label">Voltage</span>
+                    </div>
+                </div>
+
+                <div class="stat-card current">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-current">0.0</span>
+                        <span class="stat-unit">A</span>
+                        <span class="stat-label">Current</span>
+                    </div>
+                </div>
+
+                <div class="stat-card energy">
+                    <div class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="6" width="22" height="12" rx="2"/>
+                            <path d="M23 10v4"/>
+                        </svg>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-energy">0.0</span>
+                        <span class="stat-unit">Wh</span>
+                        <span class="stat-label">Today's Energy</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h3>Power Generation</h3>
+                        <select id="chart-timeframe">
+                            <option value="1">Last Hour</option>
+                            <option value="6">Last 6 Hours</option>
+                            <option value="24" selected>Last 24 Hours</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="power-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card small">
+                    <div class="card-header">
+                        <h3>Panel Position</h3>
+                    </div>
+                    <div class="position-display">
+                        <div class="position-visual">
+                            <div class="sun-indicator" id="sun-indicator"></div>
+                            <div class="panel-indicator" id="panel-indicator"></div>
+                        </div>
+                        <div class="position-values">
+                            <div class="pos-item">
+                                <span class="pos-label">Azimuth</span>
+                                <span class="pos-value" id="pos-azimuth">90°</span>
+                            </div>
+                            <div class="pos-item">
+                                <span class="pos-label">Elevation</span>
+                                <span class="pos-value" id="pos-elevation">45°</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Row -->
+            <div class="info-row">
+                <div class="info-card">
+                    <h3>Solar Position</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Sun Azimuth</span>
+                            <span class="info-value" id="sun-azimuth">180°</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Sun Elevation</span>
+                            <span class="info-value" id="sun-elevation">45°</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Sunrise</span>
+                            <span class="info-value" id="sunrise-time">06:00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Sunset</span>
+                            <span class="info-value" id="sunset-time">18:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>System Status</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Mode</span>
+                            <span class="info-value mode-badge" id="tracking-mode">Auto</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Temperature</span>
+                            <span class="info-value" id="panel-temp">25°C</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Efficiency</span>
+                            <span class="info-value" id="efficiency">85%</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Peak Today</span>
+                            <span class="info-value" id="peak-power">0 W</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Page -->
+        <div class="page" id="page-control">
+            <div class="control-container">
+                <!-- Mode Selection -->
+                <div class="control-card">
+                    <h3>Tracking Mode</h3>
+                    <div class="mode-buttons">
+                        <button class="mode-btn active" data-mode="auto">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"/>
+                                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/>
+                            </svg>
+                            Auto Track
+                        </button>
+                        <button class="mode-btn" data-mode="mppt">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                            MPPT
+                        </button>
+                        <button class="mode-btn" data-mode="schedule">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                            Schedule
+                        </button>
+                        <button class="mode-btn" data-mode="manual">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                            </svg>
+                            Manual
+                        </button>
+                        <button class="mode-btn" data-mode="standby">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="6" y="4" width="4" height="16"/>
+                                <rect x="14" y="4" width="4" height="16"/>
+                            </svg>
+                            Standby
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manual Control -->
+                <div class="control-card" id="manual-controls">
+                    <h3>Manual Position Control</h3>
+                    <div class="slider-group">
+                        <label>
+                            Azimuth: <span id="azimuth-value">90</span>°
+                        </label>
+                        <input type="range" id="azimuth-slider" min="0" max="180" value="90">
+                        <div class="slider-labels">
+                            <span>East (0°)</span>
+                            <span>South (90°)</span>
+                            <span>West (180°)</span>
+                        </div>
+                    </div>
+                    <div class="slider-group">
+                        <label>
+                            Elevation: <span id="elevation-value">45</span>°
+                        </label>
+                        <input type="range" id="elevation-slider" min="0" max="90" value="45">
+                        <div class="slider-labels">
+                            <span>Horizontal (0°)</span>
+                            <span>Vertical (90°)</span>
+                        </div>
+                    </div>
+                    <div class="control-actions">
+                        <button class="btn btn-primary" id="btn-apply-position">Apply Position</button>
+                        <button class="btn btn-secondary" id="btn-center">Center Panel</button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="control-card">
+                    <h3>Quick Actions</h3>
+                    <div class="quick-actions">
+                        <button class="action-btn" id="btn-calibrate">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/>
+                            </svg>
+                            Calibrate
+                        </button>
+                        <button class="action-btn" id="btn-find-sun">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/>
+                                <path d="M21 21l-4.35-4.35"/>
+                            </svg>
+                            Find Sun
+                        </button>
+                        <button class="action-btn" id="btn-park">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0"/>
+                                <path d="M12 7v5l3 3"/>
+                            </svg>
+                            Park Panel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Page -->
+        <div class="page" id="page-analytics">
+            <div class="analytics-grid">
+                <div class="analytics-card full-width">
+                    <div class="card-header">
+                        <h3>Daily Energy Production</h3>
+                    </div>
+                    <div class="chart-container large">
+                        <canvas id="daily-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Statistics</h3>
+                    <div class="stats-list">
+                        <div class="stats-item">
+                            <span>Total Energy Today</span>
+                            <span class="stats-value" id="total-energy">0 Wh</span>
+                        </div>
+                        <div class="stats-item">
+                            <span>Peak Power</span>
+                            <span class="stats-value" id="analytics-peak">0 W</span>
+                        </div>
+                        <div class="stats-item">
+                            <span>Average Power</span>
+                            <span class="stats-value" id="avg-power">0 W</span>
+                        </div>
+                        <div class="stats-item">
+                            <span>Sun Hours</span>
+                            <span class="stats-value" id="sun-hours">0 hrs</span>
+                        </div>
+                        <div class="stats-item">
+                            <span>System Efficiency</span>
+                            <span class="stats-value" id="system-efficiency">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>Performance Factors</h3>
+                    <div class="factors-list">
+                        <div class="factor-item">
+                            <span>Temperature Derating</span>
+                            <div class="factor-bar">
+                                <div class="factor-fill" id="temp-factor" style="width: 95%"></div>
+                            </div>
+                            <span>95%</span>
+                        </div>
+                        <div class="factor-item">
+                            <span>Cloud Coverage</span>
+                            <div class="factor-bar">
+                                <div class="factor-fill" id="cloud-factor" style="width: 80%"></div>
+                            </div>
+                            <span>80%</span>
+                        </div>
+                        <div class="factor-item">
+                            <span>Tracking Accuracy</span>
+                            <div class="factor-bar">
+                                <div class="factor-fill" id="tracking-factor" style="width: 98%"></div>
+                            </div>
+                            <span>98%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div class="page" id="page-settings">
+            <div class="settings-container">
+                <div class="settings-card">
+                    <h3>Location Settings</h3>
+                    <div class="form-group">
+                        <label>Latitude</label>
+                        <input type="number" id="setting-lat" value="33.6844" step="0.0001">
+                    </div>
+                    <div class="form-group">
+                        <label>Longitude</label>
+                        <input type="number" id="setting-lon" value="73.0479" step="0.0001">
+                    </div>
+                    <div class="form-group">
+                        <label>Timezone Offset (hours)</label>
+                        <input type="number" id="setting-tz" value="5">
+                    </div>
+                    <button class="btn btn-primary" id="btn-save-location">Save Location</button>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Tracking Parameters</h3>
+                    <div class="form-group">
+                        <label>LDR Tolerance</label>
+                        <input type="number" id="setting-tolerance" value="50">
+                    </div>
+                    <div class="form-group">
+                        <label>Tracking Delay (ms)</label>
+                        <input type="number" id="setting-delay" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label>MPPT Step Size</label>
+                        <input type="number" id="setting-mppt-step" value="1">
+                    </div>
+                    <button class="btn btn-primary" id="btn-save-tracking">Save Parameters</button>
+                </div>
+
+                <div class="settings-card">
+                    <h3>Connection</h3>
+                    <div class="form-group">
+                        <label>ESP32 IP Address</label>
+                        <input type="text" id="setting-esp-ip" value="192.168.1.100">
+                    </div>
+                    <div class="form-group">
+                        <label>Weather API Key</label>
+                        <input type="password" id="setting-weather-key" placeholder="OpenWeatherMap API Key">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-simulation" checked>
+                            Simulation Mode
+                        </label>
+                    </div>
+                    <button class="btn btn-primary" id="btn-save-connection">Save Connection</button>
+                </div>
+
+                <div class="settings-card">
+                    <h3>About</h3>
+                    <div class="about-info">
+                        <p><strong>SunSync Solar Tracker V2</strong></p>
+                        <p>Version 2.0.0</p>
+                        <p>Advanced dual-axis solar tracker with MPPT optimization</p>
+                        <p class="about-author">Developed by Haris Sohail</p>
+                        <div class="about-links">
+                            <a href="https://github.com/harrissohail6/SunSync-Solar-Tracker-V2" target="_blank">GitHub</a>
+                            <a href="https://harrissohail6.github.io" target="_blank">Portfolio</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
